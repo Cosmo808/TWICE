@@ -1,0 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.0+cu128
+torchvision==0.24.0+cu128
+torchaudio==2.9.0+cu128
+spikingjelly==0.0.0.0.14
+triton==3.5.0
+numpy==2.2.6
+scipy==1.16.3
+pyarrow==22.0.0
+transformers==4.57.1
+huggingface-hub==0.36.0
+vllm==0.11.1
