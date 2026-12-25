@@ -74,7 +74,7 @@ After preparing Alpaca, run the following command to train the length predictor 
 python train/train.py --model "$MODEL"
 ```
 
-After each epoch, the script evaluates the length predictor on the 10,000 prompts in Alpaca-Valid. It saves the weights with the lowest validation MAE and the corresponding `policy.json` in a run directory under `ckpt/$MODEL/Alpaca/`.
+After each epoch, the script evaluates the length predictor on the 10,000 prompts in Alpaca-Valid. It saves the weights with the lowest validation MAE and the corresponding `policy.json` in `ckpt/$MODEL/`.
 
 See [Training](train/README.md) for checkpoint filenames and instructions on resuming training.
 
@@ -85,7 +85,7 @@ After training the length predictor on Alpaca, evaluate its accuracy and online 
 To evaluate your trained length predictor, set `CKPT` to the `.pt` path printed by the training script. To use the [provided checkpoint](ckpt/README.md) for your target LLM, set `CKPT` as shown below.
 
 ```bash
-CKPT="ckpt/$MODEL/Alpaca"
+CKPT="ckpt/$MODEL"
 ```
 
 Use `DATASET=Alpaca` for Alpaca-Test and `DATASET=GSM8K` for GSM8K. The serving script automatically reads `policy.json` from the directory containing the weights.

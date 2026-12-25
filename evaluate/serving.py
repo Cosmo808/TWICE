@@ -4,9 +4,9 @@ from pathlib import Path
 MODEL = "Llama-3.2-3B-Instruct"
 DATASET = "Alpaca"
 CHECKPOINTS = {
-    "Llama-3.2-3B-Instruct": "ckpt/Llama-3.2-3B-Instruct/Alpaca/mae63.6_kendall0.8.pt",
-    "Llama-3-8B-Instruct": "ckpt/Llama-3-8B-Instruct/Alpaca/mae59.1_kendall0.8.pt",
-    "Qwen3-4B": "ckpt/Qwen3-4B/Alpaca/mae100.2_kendall0.8.pt",
+    "Llama-3.2-3B-Instruct": "ckpt/Llama-3.2-3B-Instruct",
+    "Llama-3-8B-Instruct": "ckpt/Llama-3-8B-Instruct",
+    "Qwen3-4B": "ckpt/Qwen3-4B",
 }
 
 if __name__ == "__main__":

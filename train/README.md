@@ -32,7 +32,7 @@ If training stops before completion, add `--resume` to the command above to resu
 
 ## Training outputs
 
-The script selects the checkpoint with the lowest validation MAE and saves two files together in a subdirectory of `ckpt/$MODEL/Alpaca/`.
+The script selects the checkpoint with the lowest validation MAE and saves two files together in `ckpt/$MODEL/`.
 
 | File | Purpose |
 | --- | --- |

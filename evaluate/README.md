@@ -14,16 +14,16 @@ After [preparing the dataset](../prepare/README.md), specify the target LLM, dat
 ```bash
 MODEL=Llama-3.2-3B-Instruct
 DATASET=Alpaca
-CKPT="ckpt/$MODEL/Alpaca"
+CKPT="ckpt/$MODEL"
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--model` | `Llama-3.2-3B-Instruct` | Choose `Llama-3.2-3B-Instruct`, `Llama-3-8B-Instruct`, or `Qwen3-4B`. |
 | `--dataset` | `Alpaca` | Use `Alpaca` for Alpaca-Test or `GSM8K` for GSM8K. |
-| `--checkpoint` | [Alpaca checkpoint](../ckpt/README.md) | Use the directory shown above or the `.pt` path printed by the [training script](../train/README.md). |
+| `--checkpoint` | [`ckpt/$MODEL/`](../ckpt/README.md) | Use the directory shown above or the `.pt` path printed by the [training script](../train/README.md). |
 
-To evaluate the [GSM8K fine-tuned checkpoint](../ckpt/README.md#loading-a-checkpoint), set `DATASET=GSM8K` and `CKPT="ckpt/$MODEL/GSM8K"` before running either command below.
+To evaluate on GSM8K, set `DATASET=GSM8K` and keep the same checkpoint.
 
 ## Run the evaluation
 

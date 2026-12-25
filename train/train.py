@@ -128,7 +128,7 @@ def train(args):
         },
     }
     run = f"seed-{args.seed}"
-    folder = ROOT / "ckpt" / name / "Alpaca" / run
+    folder = ROOT / "ckpt" / name
     work = CACHE / "train" / name / run
     resume = work / "resume.pt"
     best = work / "best.pt"

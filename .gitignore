@@ -30,5 +30,4 @@ __pycache__/
 /ckpt/**
 !/ckpt/README.md
 !/ckpt/*/
-!/ckpt/*/*/
-!/ckpt/*/*/.gitkeep
+!/ckpt/*/.gitkeep

@@ -85,9 +85,7 @@ def checkpoint_path(args):
         elif not path.is_absolute():
             path = ROOT / windows_path.as_posix()
     else:
-        folder = ROOT / "ckpt" / target / "Alpaca"
-        run = folder / f"seed-{args.seed}"
-        path = run if run.is_dir() else folder
+        path = ROOT / "ckpt" / target
     if path.is_dir():
         folder = path
         manifest = folder / "policy.json"
