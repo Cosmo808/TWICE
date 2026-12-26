@@ -206,30 +206,25 @@ async def run_dataset(checkpoint, policy, dataset, metric):
     original = install_frontend_token_clock(async_llm)
     engine = None
     try:
-        for nominal in rates:
-            qps = nominal
-            while True:
-                if engine is None:
-                    engine = async_llm.AsyncLLM.from_engine_args(args)
-                result = await benchmark(engine, inputs, trace, qps, options["max_num_seqs"])
-                if result is not None:
-                    if qps is None:
-                        print(
-                            f"{target} | {dataset} | Throughput {result['saturated_output_tokens_per_second']:.2f} tokens/s",
-                            flush=True,
-                        )
-                    else:
-                        print(
-                            f"{target} | {dataset} | {qps} QPS | E2E {result['mean_e2e_s']:.3f} s | TTFT {result['mean_ttft_ms']:.1f} ms",
-                            flush=True,
-                        )
-                    break
+        for qps in rates:
+            if engine is None:
+                engine = async_llm.AsyncLLM.from_engine_args(args)
+            result = await benchmark(engine, inputs, trace, qps, options["max_num_seqs"])
+            if result is None:
+                print(f"{target} | {dataset} | {qps} QPS | Saturated", flush=True)
                 engine.shutdown()
                 engine = None
-                if qps <= 1:
-                    raise RuntimeError("No sustainable positive integer request rate")
-                print(f"Saturated at {qps} QPS, retrying at {qps - 1} QPS", flush=True)
-                qps -= 1
+                continue
+            if qps is None:
+                print(
+                    f"{target} | {dataset} | Throughput {result['saturated_output_tokens_per_second']:.2f} tokens/s",
+                    flush=True,
+                )
+            else:
+                print(
+                    f"{target} | {dataset} | {qps} QPS | E2E {result['mean_e2e_s']:.3f} s | TTFT {result['mean_ttft_ms']:.1f} ms",
+                    flush=True,
+                )
     finally:
         if engine is not None:
             engine.shutdown()

@@ -47,8 +47,6 @@ def load_checkpoint(path, device="cpu"):
     predictor, identity = load_predictor(path, device)
     if any(identity[k] != policy[k] for k in ("target", "seed")):
         raise ValueError("Checkpoint and policy use different training settings")
-    if "dataset" in policy and policy["dataset"] != identity["dataset"]:
-        raise ValueError("Checkpoint and policy use different training datasets")
     calibration = policy["confidence"]["calibration"]
     if "epsilon" in calibration and calibration["epsilon"] != predictor.epsilon.item():
         raise ValueError("Confidence calibration uses a different error tolerance")

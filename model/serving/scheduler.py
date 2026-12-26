@@ -16,9 +16,12 @@ class Budget:
         self.tokens = scheduler.max_num_scheduled_tokens
         self.sequences = scheduler.max_num_running_reqs
         self.blocks = scheduler.kv_cache_manager.block_pool.get_num_free_blocks()
-        self.spare = self.blocks >= self.blocks_for(
-            self.context
-        ) + scheduler.max_num_running_reqs + self.blocks_for(self.tokens)
+        self.eligible = scheduler.eligible
+        self.step = scheduler.step
+        reserve = min(len(self.eligible), self.sequences) * (self.step - 1)
+        self.spare = self.blocks >= (
+            self.blocks_for(self.context) + self.sequences + self.blocks_for(self.tokens + reserve)
+        )
         self.tail = (
             math.inf
             if self.spare
@@ -39,7 +42,10 @@ class Budget:
             self.tokens -= n
             self.sequences -= 1
             return True
-        cost = self.blocks_for(r.num_computed_tokens + n) - self.blocks_for(r.num_computed_tokens)
+        end = r.num_computed_tokens + n
+        if r.request_id in self.eligible:
+            end = min(self.context - 1, r.num_prompt_tokens + min(self.step, r.max_tokens - 1))
+        cost = self.blocks_for(end) - self.blocks_for(r.num_computed_tokens)
         tail = min(self.tail, max(0, self.tail_blocks(r) - cost))
         if self.blocks - cost < tail:
             return False
@@ -78,38 +84,30 @@ class LengthScheduler(Scheduler):
         return remaining, r.arrival_time, r.request_id
 
     def promote(self, decodes, chosen, budget):
-        if not chosen or not self.eligible:
+        if not chosen or not self.eligible or len(chosen) == len(decodes):
             return chosen
         selected = {r.request_id for r in chosen}
-        self.pinned.update(self.eligible.intersection(selected))
-        parked = self.eligible.difference(selected)
-        if not parked or len(chosen) == len(decodes):
-            return chosen
         candidates = []
         for r in decodes:
             key = r.request_id
-            if key in parked and 1 <= r.num_output_tokens <= self.step:
+            if key in self.eligible and key not in selected and 1 <= r.num_output_tokens <= self.step:
                 step, _, conf = self.estimates[key]
                 if step == 0:
-                    candidates.append(
-                        (key not in self.pinned, conf, -r.num_output_tokens, r.arrival_time, key, r)
-                    )
+                    candidates.append((conf, -r.num_output_tokens, r.arrival_time, key, r))
         if not candidates:
             return chosen
-        victims = [r for r in chosen if r.request_id not in self.pinned]
+        victims = [i for i, r in enumerate(chosen) if r.request_id not in self.eligible]
         replacement = list(chosen)
-        for _, _, _, _, key, r in sorted(candidates):
+        for _, _, _, _, r in sorted(candidates):
             if not victims:
                 break
-            victim = victims[-1]
             proposal = replacement.copy()
-            proposal[proposal.index(victim)] = r
+            proposal[victims[-1]] = r
             check = copy(budget)
             if not all(check.consume(v, 1) for v in proposal):
                 continue
             replacement = proposal
             victims.pop()
-            self.pinned.add(key)
         return replacement
 
     def schedule(self):
@@ -123,16 +121,25 @@ class LengthScheduler(Scheduler):
             >= len(self.running) + math.ceil(self.max_model_len / self.block_size)
         ):
             count = len(self.running)
-            self.pinned.update(self.eligible)
             result = super().schedule()
             if len(result.num_scheduled_tokens) != count or any(
                 v != 1 for v in result.num_scheduled_tokens.values()
             ):
                 raise RuntimeError("Unexpected native decode membership")
+            self.pinned.update(self.eligible)
             return result
         budget = Budget(self)
-        initial = [r for r in self.running if r.request_id not in self.estimates]
-        decodes = sorted((r for r in self.running if r.request_id in self.estimates), key=self.rank)
+        protected, initial, decodes = [], [], []
+        for r in self.running:
+            if r.request_id in self.pinned:
+                if not budget.consume(r, 1):
+                    raise RuntimeError(f"Insufficient protected decode budget for {r.request_id}")
+                protected.append(r)
+            elif r.request_id in self.estimates:
+                decodes.append(r)
+            else:
+                initial.append(r)
+        decodes.sort(key=self.rank)
         pending = self.waiting
         fresh = create_request_queue(self.policy)
         prefills = []
@@ -162,7 +169,7 @@ class LengthScheduler(Scheduler):
                 if budget.consume(r, 1):
                     chosen.append(r)
         chosen = self.promote(decodes, chosen, before_decode)
-        active = [*prefills, *chosen]
+        active = [*protected, *prefills, *chosen]
         keep = {r.request_id for r in active}
         parked = [r for r in self.running if r.request_id not in keep]
         if not active and not fresh and (parked or pending):
@@ -175,6 +182,10 @@ class LengthScheduler(Scheduler):
             result = super().schedule()
             if any(r.num_preemptions for r in active) or fresh:
                 raise RuntimeError("Native KV allocation disagreed with the resident-KV budget")
+            scheduled = result.num_scheduled_tokens
+            if any(scheduled.get(r.request_id) != 1 for r in protected):
+                raise RuntimeError("A protected request missed its decode step")
+            self.pinned.update(self.eligible.intersection(scheduled))
             return result
         finally:
             self.running.extend(parked)
