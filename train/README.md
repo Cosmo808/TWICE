@@ -26,13 +26,15 @@ Run the following command to train the length predictor on the 10,000 prompts in
 python train/train.py --model "$MODEL"
 ```
 
+The script uses Alpaca-Train to set the 20 length bins, entropy threshold, loss normalization, and confidence tolerance. These values stay fixed during training and evaluation.
+
 After each epoch, the script evaluates the length predictor on the 10,000 prompts in Alpaca-Valid. It prints the training loss, validation MAE, and Kendall’s tau-b.
 
 If training stops before completion, add `--resume` to the command above to resume from the last completed epoch.
 
 ## Training outputs
 
-The script selects the checkpoint with the lowest validation MAE and saves two files together in `ckpt/$MODEL/`.
+The script selects the checkpoint with the lowest validation MAE at the second prediction. It fits the confidence calibrator on Alpaca-Train and uses Alpaca-Valid to select the regularization strength and the 10th-percentile confidence threshold. It saves two files in `ckpt/$MODEL/`.
 
 | File | Purpose |
 | --- | --- |

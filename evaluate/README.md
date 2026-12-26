@@ -9,7 +9,7 @@
 
 ## Evaluation settings
 
-After [preparing the dataset](../prepare/README.md), specify the target LLM, dataset, and checkpoint. Run the commands below from the repository root. This example uses the [provided checkpoint](../ckpt/README.md) for Llama-3.2-3B-Instruct on Alpaca-Test.
+After [preparing the dataset](../prepare/README.md), specify the target LLM, dataset, and checkpoint. Run the commands below from the repository root. This example evaluates Llama-3.2-3B-Instruct on Alpaca-Test.
 
 ```bash
 MODEL=Llama-3.2-3B-Instruct
@@ -21,9 +21,9 @@ CKPT="ckpt/$MODEL"
 | --- | --- | --- |
 | `--model` | `Llama-3.2-3B-Instruct` | Choose `Llama-3.2-3B-Instruct`, `Llama-3-8B-Instruct`, or `Qwen3-4B`. |
 | `--dataset` | `Alpaca` | Use `Alpaca` for Alpaca-Test or `GSM8K` for GSM8K. |
-| `--checkpoint` | [`ckpt/$MODEL/`](../ckpt/README.md) | Use the directory shown above or the `.pt` path printed by the [training script](../train/README.md). |
+| `--checkpoint` | [`ckpt/$MODEL/`](../ckpt/README.md) | Load the checkpoint named in the directory's `policy.json`, or specify a `.pt` file directly. |
 
-To evaluate on GSM8K, set `DATASET=GSM8K` and keep the same checkpoint.
+To evaluate on GSM8K, set `DATASET=GSM8K` and keep the same checkpoint. The evaluator reads the length bins and entropy threshold from the checkpoint.
 
 ## Run the evaluation
 

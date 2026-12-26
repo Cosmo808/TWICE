@@ -18,7 +18,7 @@ Official implementation for the ACL ARR January 2027 submission.
 | [model/](model/README.md) | Python modules for output length prediction, entropy-aware temporal modeling, and confidence-based scheduling. |
 | [train/](train/README.md) | Script for training the length predictor on Alpaca. |
 | [evaluate/](evaluate/README.md) | Evaluation scripts for output length prediction and online LLM serving. |
-| [ckpt/](ckpt/README.md) | Trained length predictor weights and matching scheduling policies. |
+| [ckpt/](ckpt/README.md) | One length predictor and its scheduling policy per target LLM. |
 | `cache/` | Cached files and intermediate results from preparation and training. |
 
 ## 🛠️ Requirements
@@ -68,27 +68,27 @@ Omit `--dataset` to prepare both Alpaca and GSM8K for the selected LLM. See [Pre
 
 ### 2. Training
 
-After preparing Alpaca, run the following command to train the length predictor on the 10,000 prompts in Alpaca-Train. The target LLM weights remain fixed.
+After preparing Alpaca, run the following command to train your own length predictor on the 10,000 prompts in Alpaca-Train. The target LLM weights remain fixed.
 
 ```bash
 python train/train.py --model "$MODEL"
 ```
 
-After each epoch, the script evaluates the length predictor on the 10,000 prompts in Alpaca-Valid. It saves the weights with the lowest validation MAE and the corresponding `policy.json` in `ckpt/$MODEL/`.
+The script computes the length bins, entropy threshold, and confidence tolerance from Alpaca-Train before training starts. It selects the checkpoint with the lowest MAE at the second prediction on Alpaca-Valid. It saves the weights and the matching `policy.json` in `ckpt/$MODEL/`.
 
 See [Training](train/README.md) for checkpoint filenames and instructions on resuming training.
 
 ### 3. Evaluation
 
-After training the length predictor on Alpaca, evaluate its accuracy and online serving performance on Alpaca-Test (32,002 prompts) and GSM8K (8,792 prompts). Use the same checkpoint for both datasets.
+After training, use the same checkpoint from Step 2 for Alpaca-Test (32,002 prompts) and GSM8K (8,792 prompts). For downloadable weights, see [checkpoints](ckpt/README.md).
 
-To evaluate your trained length predictor, set `CKPT` to the `.pt` path printed by the training script. To use the [provided checkpoint](ckpt/README.md) for your target LLM, set `CKPT` as shown below.
+Set `CKPT` to the directory containing the weights and their matching `policy.json`.
 
 ```bash
 CKPT="ckpt/$MODEL"
 ```
 
-Use `DATASET=Alpaca` for Alpaca-Test and `DATASET=GSM8K` for GSM8K. The serving script automatically reads `policy.json` from the directory containing the weights.
+Use `DATASET=Alpaca` for Alpaca-Test and `DATASET=GSM8K` for GSM8K. To select a specific checkpoint, set `CKPT` to the path of its `.pt` file.
 
 #### Output Length Prediction
 

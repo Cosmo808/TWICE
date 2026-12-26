@@ -217,12 +217,11 @@ def train(args):
     path = folder / f"mae{val['mae']:.1f}_kendall{val['tau_b']:.1f}.pt"
     store(path, bundle)
     digest = sha256(path)
-    fit["checkpoint_sha256"] = digest
+    fit.update(dataset="Alpaca", epsilon=int(model.epsilon.item()), checkpoint_sha256=digest)
     save(
         folder / "policy.json",
         {
             "target": name,
-            "dataset": "Alpaca",
             "seed": args.seed,
             "checkpoint": path.name,
             "sha256": digest,

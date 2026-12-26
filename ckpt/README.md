@@ -4,12 +4,12 @@
 
 | File | Purpose |
 | --- | --- |
-| `mae<MAE>_kendall<tau>.pt` | Store the trained length predictor weights and training statistics. |
-| `policy.json` | Store the scheduling policy for the matching weights. |
+| `*.pt` | Store the learned weights, length bins, entropy threshold, and loss parameters. |
+| `policy.json` | Store the confidence calibration and scheduling settings for the matching weights. |
 
 ## Checkpoint locations
 
-Place the `.pt` file and its matching `policy.json` in the directory for the target LLM. Both Alpaca-Test and GSM8K use the same checkpoint.
+Place each `.pt` file and its matching `policy.json` together in the directory shown below. Use the same files for both datasets.
 
 | Target LLM | Directory |
 | --- | --- |
@@ -17,10 +17,10 @@ Place the `.pt` file and its matching `policy.json` in the directory for the tar
 | Llama-3-8B-Instruct | `ckpt/Llama-3-8B-Instruct/` |
 | Qwen3-4B | `ckpt/Qwen3-4B/` |
 
-The [training script](../train/README.md) names the weights after the validation MAE and Kendall’s tau-b at the second prediction, rounded to one decimal place.
+The [training script](../train/README.md) trains on Alpaca-Train and names its output `mae<MAE>_kendall<tau>.pt` using the second prediction on Alpaca-Valid.
+
+For downloadable weights, the two MAEs in `alpaca_mae<value>_gsm8k_mae<value>.pt` refer to the initial prediction on Alpaca-Test and GSM8K.
 
 ## Loading a checkpoint
 
-The [evaluation scripts](../evaluate/README.md) accept either a directory or a `.pt` file through `--checkpoint`. Length prediction uses the weights alone. Online serving also loads `policy.json` from the same directory and checks that it matches the weights.
-
-The length evaluation reports the accuracy of the initial prediction on the selected dataset.
+The [evaluation scripts](../evaluate/README.md) accept a directory or a `.pt` file through `--checkpoint`. When given a directory, they load the file named in `policy.json`. If no policy is present, length prediction can load the only `.pt` file in the directory. Online serving always requires a matching `policy.json`.

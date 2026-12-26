@@ -11,6 +11,7 @@ import hashlib
 import json
 import sqlite3
 from contextlib import closing, contextmanager
+from importlib.metadata import version
 
 from model.data import CACHE, MODELS, datasets, parser, prompts, require_files
 
@@ -48,7 +49,6 @@ def response_seed(revision, prompt_id, draw):
 
 def identity(data):
     return {
-        "engine": "vllm-0.11.1",
         "prompt_identity": data["token_hash"],
         "model_revision": data["revision"],
         "sampling": SAMPLING,
@@ -56,13 +56,18 @@ def identity(data):
     }
 
 
-def check_database(db, data):
+def check_database(db, data, engine=None):
     row = db.execute("SELECT value FROM metadata WHERE key='identity'").fetchone()
-    if not row or json.loads(row[0]) != identity(data):
+    stored = json.loads(row[0]) if row else {}
+    previous = stored.pop("engine", None)
+    if not previous or stored != identity(data):
         raise ValueError("Generation cache does not match the prompts and sampling configuration")
+    if engine is not None and previous != engine:
+        raise ValueError(f"Cannot resume {previous} generations using {engine}")
 
 
 def initialize(db, data):
+    engine = "vllm-" + version("vllm").split("+")[0]
     with db:
         db.execute(
             "CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
@@ -73,18 +78,15 @@ def initialize(db, data):
             status TEXT, PRIMARY KEY(prompt_id, sample_index))""")
         if not db.execute("SELECT 1 FROM responses LIMIT 1").fetchone():
             db.execute(
-                "INSERT OR IGNORE INTO metadata VALUES ('identity', ?)",
-                (json.dumps(identity(data), sort_keys=True),),
+                "INSERT OR REPLACE INTO metadata VALUES ('identity', ?)",
+                (json.dumps(dict(identity(data), engine=engine), sort_keys=True),),
             )
-        check_database(db, data)
+        check_database(db, data, engine)
 
 
 def generate_batches(db, data, pending):
-    import vllm
     from vllm import LLM, SamplingParams
 
-    if vllm.__version__.split("+")[0] != "0.11.1":
-        raise RuntimeError("TWICE requires vLLM 0.11.1")
     model = str(CACHE / "models" / data["model"])
     engine = LLM(
         model=model,

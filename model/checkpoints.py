@@ -28,21 +28,15 @@ def load_policy(path):
     if policy["decode_step"] != TWICE.second_step:
         raise ValueError("Incorrect prediction step in policy.json")
     confidence = policy["confidence"]
-    confidence["percent"] = 10
-    if "10" not in confidence["calibration"]["cuts"]:
-        raise ValueError("Missing 10th percentile of calibrated confidence scores")
+    percentile = confidence.setdefault("percent", 10)
+    if str(percentile) not in confidence["calibration"]["cuts"]:
+        raise ValueError(f"Missing calibrated confidence threshold for percentile {percentile}")
     return policy
 
 
 def load_predictor(path, device="cpu"):
     bundle = torch.load(path, map_location="cpu", weights_only=True)
     identity = bundle["identity"]
-    if (
-        identity["steps"] != [0, TWICE.second_step]
-        or identity["prefill"] != "mean-3"
-        or identity["supervision"] != "trajectory_total"
-    ):
-        raise ValueError("Incorrect prediction protocol")
     predictor = TWICE(bundle["input_dim"], bundle["train_statistics"])
     predictor.load_state_dict(bundle["model"], strict=True)
     return predictor.to(device).eval(), identity
@@ -51,8 +45,15 @@ def load_predictor(path, device="cpu"):
 def load_checkpoint(path, device="cpu"):
     policy = load_policy(path)
     predictor, identity = load_predictor(path, device)
-    if any(identity[k] != policy[k] for k in ("target", "dataset", "seed")):
+    if any(identity[k] != policy[k] for k in ("target", "seed")):
         raise ValueError("Checkpoint and policy use different training settings")
+    if "dataset" in policy and policy["dataset"] != identity["dataset"]:
+        raise ValueError("Checkpoint and policy use different training datasets")
+    calibration = policy["confidence"]["calibration"]
+    if "epsilon" in calibration and calibration["epsilon"] != predictor.epsilon.item():
+        raise ValueError("Confidence calibration uses a different error tolerance")
+    if "steps" in identity and policy["decode_step"] not in identity["steps"]:
+        raise ValueError("The predictor does not support the policy's decode step")
     return predictor, policy, identity
 
 
@@ -61,9 +62,8 @@ def add_checkpoint_options(cli, default_model, checkpoints):
         cli.error(f"Unknown model {default_model}. Choose one of {', '.join(checkpoints)}.")
     cli.set_defaults(default_model=default_model, checkpoints=checkpoints)
     cli.add_argument("--model", choices=checkpoints, help=f"Target LLM (default: {default_model})")
-    group = cli.add_mutually_exclusive_group()
-    group.add_argument("--seed", type=int, help="Load a predictor from its training run")
-    group.add_argument(
+    cli.add_argument("--seed", type=int, help="Check the training seed of the selected checkpoint")
+    cli.add_argument(
         "--checkpoint",
         type=Path,
         metavar="PATH",
@@ -73,19 +73,16 @@ def add_checkpoint_options(cli, default_model, checkpoints):
 
 def checkpoint_path(args):
     target = args.model or args.default_model
-    if args.seed is None:
-        path = Path(args.checkpoint if args.checkpoint is not None else args.checkpoints[target])
-        windows_path = PureWindowsPath(path)
-        if windows_path.is_absolute() and not path.is_absolute():
-            path = Path(
-                subprocess.check_output(
-                    ["wslpath", "-a", windows_path.as_posix()], text=True
-                ).strip()
-            )
-        elif not path.is_absolute():
-            path = ROOT / windows_path.as_posix()
-    else:
-        path = ROOT / "ckpt" / target
+    path = Path(args.checkpoint if args.checkpoint is not None else args.checkpoints[target])
+    windows_path = PureWindowsPath(path)
+    if windows_path.is_absolute() and not path.is_absolute():
+        path = Path(
+            subprocess.check_output(
+                ["wslpath", "-a", windows_path.as_posix()], text=True
+            ).strip()
+        )
+    elif not path.is_absolute():
+        path = ROOT / windows_path.as_posix()
     if path.is_dir():
         folder = path
         manifest = folder / "policy.json"
@@ -104,10 +101,6 @@ def checkpoint_path(args):
 
 
 def check_target(args, identity):
-    if identity["dataset"] != "Alpaca" and not (
-        args.checkpoint is not None and args.dataset == identity["dataset"] == "GSM8K"
-    ):
-        raise ValueError("Use a GSM8K checkpoint only with --dataset GSM8K and --checkpoint.")
     expected = args.model or (args.default_model if args.checkpoint is None else None)
     if identity["target"] not in MODELS or (expected and expected != identity["target"]):
         raise ValueError("Checkpoint and target LLM do not match")
