@@ -42,6 +42,10 @@ conda activate twice
 python -m pip install -r requirements.txt
 ```
 
+## 🌟 Pretrained Checkpoints
+
+Download the `ckpt` folder from [Google Drive](https://drive.google.com/drive/folders/1aUyEVRFEkzZgGdcVTwvQDbRbD_1rfPoi?usp=sharing). Unzip the download and place `ckpt/` in the repository root, alongside `train/` and `evaluate/`.
+
 ## 🚀 Running Experiments
 
 ### 1. Preparation
@@ -80,7 +84,7 @@ See [Training](train/README.md) for checkpoint filenames and instructions on res
 
 ### 3. Evaluation
 
-After training, use the same checkpoint from Step 2 for Alpaca-Test (32,002 prompts) and GSM8K (8,792 prompts). For downloadable weights, see [checkpoints](ckpt/README.md).
+Use either a pretrained checkpoint or the checkpoint you trained in Step 2. For each target LLM, use the same checkpoint for Alpaca-Test (32,002 prompts) and GSM8K (8,792 prompts).
 
 Set `CKPT` to the directory containing the weights and their matching `policy.json`.
 
