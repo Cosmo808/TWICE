@@ -7,7 +7,7 @@ Official implementation for the ACL ARR January 2027 submission.
 **TWICE** is a length-aware scheduling framework for efficient LLM serving with only two output length predictions per request.
 
 - **Twice-Prediction Strategy.** TWICE performs an initial prediction before decoding and a second prediction at a selected decoding step to balance prediction accuracy and computational overhead.
-- **Entropy-Aware Temporal Modeling.** TWICE uses a spiking neural network to capture the joint temporal evolution of token features and entropy during decoding.
+- **Spike-Based Temporal Modeling.** TWICE uses an entropy-aware spiking model to capture the joint temporal evolution of token features and entropy during decoding.
 - **Confidence-Based Scheduling.** TWICE identifies potentially mispredicted requests and prioritizes their decoding for timely prediction correction.
 
 ![TWICE predicts output length at prefill and during decoding, then uses prediction confidence to schedule requests.](assets/twice-method.png)
