@@ -10,6 +10,8 @@ Official implementation for the ACL ARR January 2027 submission.
 - **Entropy-Aware Temporal Modeling.** TWICE uses a spiking neural network to capture the joint temporal evolution of token features and entropy during decoding.
 - **Confidence-Based Scheduling.** TWICE identifies potentially mispredicted requests and prioritizes their decoding for timely prediction correction.
 
+![TWICE predicts output length at prefill and during decoding, then uses prediction confidence to schedule requests.](assets/twice-method.png)
+
 ## 📂 Repository Layout
 
 | Directory | Contents |
