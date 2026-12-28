@@ -42,9 +42,9 @@ conda activate twice
 python -m pip install -r requirements.txt
 ```
 
-## 🌟 Pretrained Checkpoints
+## 🌟 Source Code and Pretrained Checkpoints
 
-Download the `ckpt` folder from [Google Drive](https://drive.google.com/drive/folders/1aUyEVRFEkzZgGdcVTwvQDbRbD_1rfPoi?usp=sharing). Unzip the download and place `ckpt/` in the repository root, alongside `train/` and `evaluate/`.
+We will upload the complete TWICE source code, pretrained length predictor weights, and scheduling policies to the **Data** field of our ARR submission on OpenReview. Simply download and extract the ZIP file.
 
 ## 🚀 Running Experiments
 

@@ -9,7 +9,7 @@
 
 ## Checkpoint locations
 
-Place each `.pt` file and its matching `policy.json` together in the directory shown below. Use the same files for both datasets.
+The archive includes each `.pt` file and its matching `policy.json` in the directory shown below. Use the same files for both datasets.
 
 | Target LLM | Directory |
 | --- | --- |
@@ -19,7 +19,7 @@ Place each `.pt` file and its matching `policy.json` together in the directory s
 
 The [training script](../train/README.md) trains on Alpaca-Train and names its output `mae<MAE>_kendall<tau>.pt` using the second prediction on Alpaca-Valid.
 
-For downloadable weights, the two MAEs in `alpaca_mae<value>_gsm8k_mae<value>.pt` refer to the initial prediction on Alpaca-Test and GSM8K.
+For the included checkpoints, the two MAEs in `alpaca_mae<value>_gsm8k_mae<value>.pt` refer to the initial prediction on Alpaca-Test and GSM8K.
 
 ## Loading a checkpoint
 
