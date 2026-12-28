@@ -46,7 +46,7 @@ python -m pip install -r requirements.txt
 
 ## 🌟 Source Code and Pretrained Checkpoints
 
-We will upload the complete TWICE source code, pretrained length predictor weights, and scheduling policies to the **Data** field of our ARR submission on OpenReview. Simply download and extract the ZIP file.
+We will upload the complete TWICE source code, pretrained length predictor weights, and scheduling policies to the **Software** field of our ARR submission on OpenReview. Simply download and extract the ZIP file.
 
 ## 🚀 Running Experiments
 
