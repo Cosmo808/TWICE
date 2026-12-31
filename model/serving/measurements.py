@@ -5,9 +5,9 @@ import numpy as np
 
 WINDOW = (0.1, 0.9)
 RATES = {
-    "Qwen3-4B": {"GSM8K": [5, 10, 15], "Alpaca": [2, 5, 8]},
-    "Llama-3.2-3B-Instruct": {"GSM8K": [7, 14, 21], "Alpaca": [5, 10, 15]},
-    "Llama-3-8B-Instruct": {"GSM8K": [8, 16, 24], "Alpaca": [2, 5, 8]},
+    "Qwen3-4B": {"GSM8K": [5, 10, 14], "Alpaca": [2, 5, 8]},
+    "Llama-3.2-3B-Instruct": {"GSM8K": [7, 14, 21], "Alpaca": [5, 10, 14]},
+    "Llama-3-8B-Instruct": {"GSM8K": [8, 16, 23], "Alpaca": [2, 5, 8]},
 }
 
 
