@@ -44,7 +44,6 @@ python prepare/download.py --model "$MODEL" --dataset "$DATASET"
 
 The script saves the dataset in `cache/sources/` and the model weights and tokenizer in `cache/models/$MODEL/`.
 
-For Llama, the downloader tries Meta’s repository first. If the download fails, it uses [fanherodev](https://huggingface.co/fanherodev/Llama-3.2-3B-Instruct) for Llama 3.2 3B or [camenduru](https://huggingface.co/camenduru/Meta-Llama-3-8B-Instruct) for Llama 3 8B.
 
 ## 2. Prepare the prompts
 
